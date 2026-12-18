@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Cloud Security Drift Detective — Security-Compliance-Guardrail-Lab</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="shield">🛡️</span> Drift Detective <span class="brand-sub">Security-Compliance-Guardrail-Lab</span></div>
+  <nav>
+    <a href="#architecture">Architecture</a>
+    <a href="#guardrails">Guardrails</a>
+    <a href="#simulator">Simulator</a>
+    <a href="#run-guide">Run Guide</a>
+    <a href="#compliance">Compliance</a>
+  </nav>
+  <span class="mode-badge">● DEMO MODE — no AWS connected</span>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="badges">
+      <span class="badge aws">AWS</span><span class="badge py">Python 3.9+</span><span class="badge tf">Terraform</span><span class="badge sec">Security · Critical</span><span class="badge mit">MIT</span>
+    </div>
+    <h1>AWS Cloud Security<br><span class="accent">Drift Detective</span></h1>
+    <p class="tagline">Hands-on AWS security lab: intentionally introduce misconfigurations, then watch automated guardrails <strong>detect → remediate → alert</strong> in real time.</p>
+    <div class="cta-row">
+      <a class="btn primary" href="#simulator">▶ Run the Drift Simulator</a>
+      <a class="btn ghost" href="#run-guide">⚡ Fast Run Guide</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="num" data-count="6">0</span><span class="lbl">Guardrails</span></div>
+      <div class="stat"><span class="num" data-count="4">0</span><span class="lbl">Auto-remediations</span></div>
+      <div class="stat"><span class="num" data-count="2">0</span><span class="lbl">Manual alerts</span></div>
+      <div class="stat"><span class="num" data-count="6">0</span><span class="lbl">Practice scenarios</span></div>
+      <div class="stat"><span class="num">$0–5</span><span class="lbl">Cost / month</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="architecture" class="section">
+  <h2>🏗️ Architecture — Event-Driven Guardrails</h2>
+  <p class="section-sub">Every AWS API call is logged, matched against a rule, and auto-fixed by Lambda. No polling, no cron — pure event flow.</p>
+  <div class="flow">
+    <div class="node"><div class="node-icon">📜</div><h3>CloudTrail</h3><p>Logs every API call</p><span class="node-tag">DETECT</span></div>
+    <div class="arrow"><span></span></div>
+    <div class="node"><div class="node-icon">⚡</div><h3>EventBridge</h3><p>Matches misconfiguration events</p><span class="node-tag">TRIGGER</span></div>
+    <div class="arrow"><span></span></div>
+    <div class="node"><div class="node-icon">λ</div><h3>Lambda Function</h3><p>Evaluates &amp; auto-remediates</p><span class="node-tag">REMEDIATE</span></div>
+    <div class="arrow"><span></span></div>
+    <div class="node"><div class="node-icon">📧</div><h3>SNS Alerts</h3><p>Notifies the security team</p><span class="node-tag">ALERT</span></div>
+  </div>
+  <div class="feed-wrap">
+    <div class="feed-head"><span class="dot red"></span><span class="dot amber"></span><span class="dot green"></span> Live event feed <span class="feed-note">(simulated)</span></div>
+    <div id="feed" class="feed"></div>
+  </div>
+  <div class="monitored">
+    <strong>Monitored resources:</strong>
+    <span>🪣 S3 Buckets — public access · encryption · versioning</span>
+    <span>👤 IAM Users — wildcard policies · unused credentials</span>
+    <span>🖥️ EC2 — security groups · tags</span>
+    <span>🗄️ RDS — public accessibility · backups</span>
+  </div>
+</section>
+
+<section id="guardrails" class="section alt">
+  <h2>✅ Automated Guardrails</h2>
+  <p class="section-sub">Four guardrails fix themselves. Two are too risky to auto-fix, so they page a human instead.</p>
+  <div id="guardrail-grid" class="grid"></div>
+</section>
+
+<section id="simulator" class="section">
+  <h2>🎮 Drift Simulator — Try a Misconfiguration</h2>
+  <p class="section-sub">Pick a scenario, hit <strong>Run Simulation</strong>, and watch the full Detect → Analyze → Remediate → Alert → Log workflow play out. No AWS account needed.</p>
+  <div class="sim-layout">
+    <div id="scenario-list" class="scenario-list"></div>
+    <div class="sim-panel">
+      <div class="sim-head">
+        <div>
+          <h3 id="sim-title">—</h3>
+          <p id="sim-desc" class="sim-desc"></p>
+        </div>
+        <span id="sim-severity" class="sev"></span>
+      </div>
+      <div class="sim-meta">
+        <span>Trigger: <code id="sim-trigger"></code></span>
+        <span>Mode: <strong id="sim-mode"></strong></span>
+      </div>
+      <button id="run-btn" class="btn primary">▶ Run Simulation</button>
+      <ol id="sim-steps" class="steps"></ol>
+      <div class="terminal">
+        <div class="term-head"><span class="dot red"></span><span class="dot amber"></span><span class="dot green"></span> /aws/lambda/guardrail-remediation — CloudWatch Logs</div>
+        <pre id="term-body" class="term-body">Select a scenario and press Run Simulation…</pre>
+      </div>
+      <div class="verify">
+        <span>🔍 Verify on real AWS:</span>
+        <code id="verify-cmd"></code>
+        <button class="copy-btn" data-copy-target="verify-cmd">Copy</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="run-guide" class="section alt">
+  <h2>⚡ Fast Run Guide</h2>
+  <p class="section-sub">Two ways to run this project: instantly on your machine (no AWS), or for real against your AWS account.</p>
+  <div class="tabs">
+    <button class="tab active" data-tab="local">🖥️ Option A — Local demo (2 min, no AWS)</button>
+    <button class="tab" data-tab="aws">☁️ Option B — Real AWS deploy</button>
+  </div>
+
+  <div id="tab-local" class="tab-panel">
+    <ol class="guide-steps">
+      <li><strong>Clone &amp; enter the repo</strong>
+        <pre>git clone https://github.com/deepak-ff/aws-cloud-security-drift-detective.git
+cd aws-cloud-security-drift-detective</pre></li>
+      <li><strong>Run the built-in simulator</strong> (stdlib only — nothing to install)
+        <pre>python3 demo_simulator.py            # all 6 scenarios
+python3 demo_simulator.py --scenario 1   # just one</pre></li>
+      <li><strong>Or view this website</strong>
+        <pre>cd website
+python3 -m http.server 8000 --bind 0.0.0.0
+# open http://localhost:8000</pre></li>
+    </ol>
+    <p class="note">✅ Works offline. Proves the detection/remediation logic end-to-end without spending a cent.</p>
+  </div>
+
+  <div id="tab-aws" class="tab-panel hidden">
+    <ol class="guide-steps">
+      <li><strong>Prerequisites:</strong> AWS account + CLI configured (<code>aws configure</code>), Terraform v1.0+, Python 3.9+ with <code>pip install -r requirements.txt</code> (boto3).</li>
+      <li><strong>Set credentials</strong>
+        <pre>export AWS_ACCESS_KEY_ID="your-access-key"
+export AWS_SECRET_ACCESS_KEY="your-secret-key"
+export AWS_DEFAULT_REGION="us-east-1"
+aws sts get-caller-identity   # verify</pre></li>
+      <li><strong>Deploy the guardrail stack</strong>
+        <pre>cd terraform
+terraform init
+terraform plan
+terraform apply -auto-approve   # ~5–10 min, ~27 resources</pre></li>
+      <li><strong>Trigger a misconfiguration</strong>
+        <pre>aws s3api create-bucket --bucket test-public-$(date +%s) --acl public-read</pre></li>
+      <li><strong>Watch it get fixed</strong>
+        <pre>aws logs tail /aws/lambda/guardrail-remediation --follow
+aws s3api get-public-access-block --bucket &lt;BUCKET_NAME&gt;  # expect: true/true</pre></li>
+      <li><strong>Confirm the SNS email</strong> — click “Confirm subscription” in your inbox, then check the alert arrives.</li>
+    </ol>
+    <p class="note">⚠️ The Terraform/Lambda code described in the README is not in this repo yet — Option A (local demo) is the runnable path today. See <code>QUICKSTART.md</code>.</p>
+  </div>
+
+  <div class="checklist-card">
+    <h3>🧪 Practice Checklist <span id="check-progress" class="check-progress">0 / 6 done</span></h3>
+    <div class="progress-bar"><div id="progress-fill"></div></div>
+    <ul id="checklist" class="checklist"></ul>
+  </div>
+</section>
+
+<section id="compliance" class="section">
+  <h2>📊 Compliance &amp; Tech Stack</h2>
+  <div class="two-col">
+    <div class="card">
+      <h3>Frameworks aligned</h3>
+      <ul class="plain">
+        <li><strong>NIST CSF</strong> — Identify · Protect · Detect · Respond · Recover</li>
+        <li><strong>CIS AWS Foundations</strong> — §1 IAM, §2 Storage</li>
+        <li><strong>AWS Well-Architected</strong> — Security Pillar</li>
+        <li><strong>SOC 2 Type II</strong> — monitoring &amp; incident response</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Tech stack</h3>
+      <ul class="plain">
+        <li><strong>Cloud:</strong> IAM · S3 · Lambda · CloudTrail · EventBridge · SNS · CloudWatch</li>
+        <li><strong>IaC:</strong> Terraform</li>
+        <li><strong>Scripting:</strong> Python 3.9+ (Boto3)</li>
+        <li><strong>CI/CD:</strong> GitHub Actions</li>
+        <li><strong>Free-tier friendly:</strong> Lambda 1M req · S3 5 GB · 1 CloudTrail · SNS 1k emails</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>🛡️ AWS Cloud Security Drift Detective · Security-Compliance-Guardrail-Lab · MIT License</p>
+  <p class="foot-note">Demo website generated for this repo. The simulator is illustrative — real remediation runs in AWS via Lambda + EventBridge.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
