@@ -29,17 +29,20 @@ python3 -m http.server 8000 --bind 0.0.0.0
 
 ### Windows PowerShell
 
-If the Python launcher is installed, use `py -3` in place of `python3`:
+Use the Python command available on your system. If the optional `py` launcher is not installed, use `python3` (or `python`) instead:
 
 ```powershell
-py -3 demo_simulator.py --list
-py -3 demo_simulator.py --scenario 1
+python3 --version
+python3 demo_simulator.py --list
+python3 demo_simulator.py --scenario 1
 cd website
-py -3 -m http.server 8000 --bind 0.0.0.0
+python3 -m http.server 8000 --bind 0.0.0.0
 # open http://localhost:8000
 ```
 
-> A plain `git clone` checks out the repository's default branch. If the demo files are not on that branch yet, fetch and switch to the branch that contains this guide, or wait until its pull request is merged.
+If `python3` is not recognized on another Windows setup, try `python` or install Python 3 and enable **Add python.exe to PATH**. Close and reopen PowerShell after installation.
+
+> A plain `git clone` checks out the repository's default branch. If the demo files are not on that branch yet, fetch and switch to the branch that contains this guide, or wait until its pull request is merged. If `git fetch` reports `Could not resolve host: github.com`, the fetch did not complete because of a network/DNS issue; retry after GitHub resolves, before attempting to switch branches.
 
 ## Option B — Run against real AWS (when Terraform code lands)
 
